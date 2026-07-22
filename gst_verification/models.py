@@ -4,6 +4,7 @@ from django.db import models
 class Company(models.Model):
     company_id = models.AutoField(primary_key=True)
     company_name = models.CharField(max_length=255)
+    phone_number = models.CharField(max_length=20, blank=True, null=True)
     gstin = models.CharField(max_length=15)
     pan = models.CharField(max_length=10)
     financial_year = models.CharField(max_length=9)
@@ -25,6 +26,7 @@ class Customer(models.Model):
         related_name="customers",
     )
     customer_name = models.CharField(max_length=255)
+    phone_number = models.CharField(max_length=20, blank=True, null=True)
     gstin = models.CharField(max_length=15, blank=True, null=True)
     address = models.TextField(blank=True, null=True)
     state = models.CharField(max_length=100, blank=True, null=True)
@@ -80,7 +82,7 @@ class SalesInvoiceItem(models.Model):
     description = models.CharField(max_length=500)
     hsn_sac = models.CharField(max_length=50, blank=True, null=True)
     quantity = models.DecimalField(max_digits=15, decimal_places=2)
-    unit_price = models.DecimalField(max_digits=15, decimal_places=2)
+    rate = models.DecimalField(max_digits=15, decimal_places=2)
     taxable_amount = models.DecimalField(max_digits=15, decimal_places=2)
     gst_rate = models.DecimalField(max_digits=5, decimal_places=2)
     cgst_amount = models.DecimalField(max_digits=15, decimal_places=2)
@@ -138,7 +140,7 @@ class Supplier(models.Model):
 
     pan = models.CharField(max_length=10)
 
-    phone_number = models.CharField(max_length=20)
+    phone_number = models.CharField(max_length=20, blank=True, null=True)
 
     address = models.TextField()
 
@@ -212,7 +214,7 @@ class PurchaseInvoiceItem(models.Model):
 
     quantity = models.DecimalField(max_digits=15, decimal_places=2)
 
-    unit_price = models.DecimalField(max_digits=15, decimal_places=2)
+    rate = models.DecimalField(max_digits=15, decimal_places=2)
 
     taxable_amount = models.DecimalField(max_digits=15, decimal_places=2)
 
@@ -262,6 +264,7 @@ class GSTR3B(models.Model):
     input_igst = models.DecimalField(max_digits=15, decimal_places=2)
 
     net_tax_payable = models.DecimalField(max_digits=15, decimal_places=2)
+    status = models.CharField(max_length=20, default="Draft")
 
     created_at = models.DateTimeField(auto_now_add=True)
 
