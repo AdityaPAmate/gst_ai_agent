@@ -1,31 +1,56 @@
-from django.http import JsonResponse
+import json
 
-from .services.validation.sales_invoice_validator import (
-    validate_sales_invoice_totals_against_items,
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+
+from .services.agent.sales_validation_agent import (
+    ask_sales_validation_agent,
 )
 
 
-def validate_sales_invoice_totals_api(request):
-    """
-    API endpoint for validating SalesInvoice totals
-    against aggregated SalesInvoiceItem totals.
-    """
-
-    if request.method != "GET":
+@csrf_exempt
+def sales_validation_agent_api(request):
+    if request.method != "POST":
         return JsonResponse(
             {
                 "status": "ERROR",
-                "error": "Only GET method is allowed.",
+                "error": "Only POST method is allowed.",
             },
             status=405,
         )
 
     try:
-        result = validate_sales_invoice_totals_against_items()
+        data = json.loads(request.body)
+
+        question = data.get("question", "").strip()
+
+        if not question:
+            return JsonResponse(
+                {
+                    "status": "ERROR",
+                    "error": "Question is required.",
+                },
+                status=400,
+            )
+
+        answer = ask_sales_validation_agent(question)
 
         return JsonResponse(
-            result,
+            {
+                "status": "SUCCESS",
+                "question": question,
+                "answer": answer,
+            },
             status=200,
+        )
+
+    except json.JSONDecodeError:
+        return JsonResponse(
+            {
+                "status": "ERROR",
+                "error": "Invalid JSON request body.",
+            },
+            status=400,
         )
 
     except Exception as e:

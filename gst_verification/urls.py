@@ -1,12 +1,14 @@
 from django.urls import path
 
-from .views import validate_sales_invoice_totals_api
+from .views import (
+    sales_validation_agent_api,
+)
 
 
 urlpatterns = [
     path(
-        "validation/sales-invoices/",
-        validate_sales_invoice_totals_api,
-        name="validate-sales-invoice-totals",
+        "agent/sales-validation/",
+        sales_validation_agent_api,
+        name="sales-validation-agent",
     ),
 ]
